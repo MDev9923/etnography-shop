@@ -799,7 +799,6 @@ export default function AdminDashboard() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          ...product,
           visibleInCatalog: product.visible_in_catalog === 1 ? 0 : 1,
         }),
       });
