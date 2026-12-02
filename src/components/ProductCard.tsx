@@ -106,7 +106,6 @@ export function ProductCard({
           className="group relative aspect-[4/3] bg-white overflow-hidden bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage: "url('/camera-bg.png')",
-            opacity: '0.3',
           }}
         >
           <img
