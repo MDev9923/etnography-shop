@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ProductCard } from '@/components/ProductCard';
@@ -45,14 +46,23 @@ const initialFilters = {
   showSold: false,
 };
 
-export default function CatalogPage() {
+function CatalogContent() {
   const { language, currency } = useApp();
+  const searchParams = useSearchParams();
 
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
   const [sortBy, setSortBy] = useState('newest');
+
+  // Sync search query from URL
+  useEffect(() => {
+    const searchQuery = searchParams.get('search');
+    if (searchQuery) {
+      setFilters((prev) => ({ ...prev, search: searchQuery }));
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -185,6 +195,10 @@ export default function CatalogPage() {
     setFilters({ ...initialFilters });
   };
 
+  const hasActiveFilters = Object.keys(filters).some(
+    (key) => key !== 'showSold' && filters[key as keyof typeof filters] !== ''
+  );
+
   // JSX variable keeps inputs mounted when filter state changes.
   const filterSidebar = (
     <div className="bg-card p-6 rounded-lg shadow-md border-border relative overflow-hidden">
@@ -192,28 +206,13 @@ export default function CatalogPage() {
         <button
           type="button"
           onClick={clearFilters}
-          className="text-sm text-gray-500 hover:text-primary transition-colors"
-        >
-          {getTranslation(language, 'catalog.clearFilters')}
-        </button>
-      </div>
-
-      <div className="mb-6">
-        <button
-          type="button"
-          onClick={() =>
-            setFilters((prev) => ({
-              ...prev,
-              showSold: !prev.showSold,
-            }))
-          }
-          className={`w-full px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors ${
-            filters.showSold
-              ? 'bg-primary text-primary-foreground hover:bg-accent'
-              : 'bg-card text-foreground border border-border hover:bg-muted'
+          className={`text-sm font-medium transition-colors ${
+            hasActiveFilters
+              ? 'text-red-600 hover:text-red-700 bg-red-50 px-3 py-1 rounded-lg'
+              : 'text-gray-500 hover:text-primary'
           }`}
         >
-          {getTranslation(language, 'catalog.common.showSold')}
+          {getTranslation(language, 'catalog.clearFilters')}
         </button>
       </div>
 
@@ -512,6 +511,29 @@ export default function CatalogPage() {
           />
         </div>
       </div>
+
+      {/* Show Sold Toggle */}
+      <div className="mb-6">
+        <button
+          type="button"
+          onClick={() =>
+            setFilters((prev) => ({
+              ...prev,
+              showSold: !prev.showSold,
+            }))
+          }
+          className={`w-full px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center justify-center gap-2 ${
+            filters.showSold
+              ? 'bg-primary text-primary-foreground hover:bg-accent'
+              : 'bg-card text-foreground border border-border hover:bg-muted'
+          }`}
+        >
+          <span className="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center">
+            {filters.showSold && <span className="w-2 h-2 rounded-full bg-current" />}
+          </span>
+          {getTranslation(language, 'catalog.common.showSold')}
+        </button>
+      </div>
     </div>
   );
 
@@ -521,12 +543,12 @@ export default function CatalogPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-primary">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
             {getTranslation(language, 'catalog.title')}
           </h1>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center space-x-4">
+          {/* Sort Dropdown - Desktop */}
+          <div className="hidden lg:flex items-center space-x-4">
             <label className="text-sm font-medium text-foreground">
               {getTranslation(language, 'catalog.sortBy')}:
             </label>
@@ -552,27 +574,46 @@ export default function CatalogPage() {
           </div>
         </div>
 
+        {/* Mobile Filter and Sort Controls */}
+        <div className="lg:hidden flex gap-2 mb-6">
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen((prev) => !prev)}
+            className="flex-1 flex items-center justify-center space-x-2 bg-card px-4 py-3 border border-border rounded-lg shadow-sm hover:bg-muted transition-colors text-foreground"
+          >
+            <Filter className="h-5 w-5" />
+            <span>{getTranslation(language, 'catalog.filters')}</span>
+            <ChevronDown
+              className={`h-4 w-4 transform transition-transform ${
+                isFilterOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="flex-1 px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+          >
+            <option value="newest">
+              {getTranslation(language, 'catalog.newest')}
+            </option>
+            <option value="oldest">
+              {getTranslation(language, 'catalog.oldest')}
+            </option>
+            <option value="priceLowHigh">
+              {getTranslation(language, 'catalog.priceLowHigh')}
+            </option>
+            <option value="priceHighLow">
+              {getTranslation(language, 'catalog.priceHighLow')}
+            </option>
+          </select>
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Desktop Filter Sidebar */}
           <div className="hidden lg:block w-80 flex-shrink-0">
             {filterSidebar}
-          </div>
-
-          {/* Mobile Filter Button */}
-          <div className="lg:hidden">
-            <button
-              type="button"
-              onClick={() => setIsFilterOpen((prev) => !prev)}
-              className="w-full flex items-center justify-center space-x-2 bg-card px-4 py-3 border border-border rounded-lg shadow-sm hover:bg-muted transition-colors text-foreground"
-            >
-              <Filter className="h-5 w-5" />
-              <span>{getTranslation(language, 'catalog.filters')}</span>
-              <ChevronDown
-                className={`h-4 w-4 transform transition-transform ${
-                  isFilterOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
           </div>
 
           {/* Mobile Filter Drawer */}
@@ -632,5 +673,13 @@ export default function CatalogPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CatalogPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>}>
+      <CatalogContent />
+    </Suspense>
   );
 }

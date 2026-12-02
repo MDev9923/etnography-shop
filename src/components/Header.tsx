@@ -123,7 +123,7 @@ export function Header() {
             <img
               src="/Logo.png"
               alt=""
-              className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
+              className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10 brightness-125 saturate-50"
             />
 
             <span className="whitespace-nowrap text-sm font-bold text-primary sm:text-xl">
