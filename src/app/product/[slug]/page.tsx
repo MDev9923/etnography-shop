@@ -391,7 +391,7 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                 key={currentImage}
                 src={currentImage}
                 alt={productName}
-                className="absolute inset-0 block w-full h-full object-contain object-center p-6 sm:p-8 scale-125"
+                className="absolute inset-0 block w-full h-full object-contain object-center p-4 sm:p-6"
                 onError={(event) => {
                   const image = event.currentTarget;
 
