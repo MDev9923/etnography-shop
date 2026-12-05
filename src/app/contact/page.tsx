@@ -25,16 +25,50 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
-      setSubmitMessage(language === 'en' 
-        ? 'Thank you for your message! We will get back to you soon.' 
-        : 'Ви благодариме за пораката! Ќе ве контактираме наскоро.'
+
+    // Generate email body
+    const message = [
+      language === 'mk' ? 'Здраво,' : 'Hello,',
+      '',
+      language === 'mk' ? 'Име:' : 'Name:',
+      formData.name,
+      '',
+      language === 'mk' ? 'Email:' : 'Email:',
+      formData.email,
+      '',
+      language === 'mk' ? 'Порака:' : 'Message:',
+      formData.message,
+    ].join('\n');
+
+    // Open Gmail compose window
+    const subject = encodeURIComponent(language === 'mk' ? 'Порака од контакт форма - Etnography' : 'Message from Contact Form - Etnography');
+    const body = encodeURIComponent(message);
+    const gmailUrl =
+      'https://mail.google.com/mail/?view=cm&fs=1' +
+      '&to=etnography35mk%40gmail.com' +
+      `&su=${subject}` +
+      `&body=${body}`;
+
+    // Fallback to mailto if Gmail is blocked
+    const mailtoUrl = `mailto:etnography35mk@gmail.com?subject=${subject}&body=${body}`;
+
+    try {
+      window.open(
+        gmailUrl,
+        '_blank',
+        'noopener,noreferrer'
       );
-      setFormData({ name: '', email: '', message: '' });
-      setIsSubmitting(false);
-    }, 1000);
+    } catch (error) {
+      console.error('Failed to open Gmail:', error);
+      window.location.href = mailtoUrl;
+    }
+
+    setSubmitMessage(language === 'en'
+      ? 'Opening Gmail compose window...'
+      : 'Отварам Gmail прозорец...'
+    );
+    setFormData({ name: '', email: '', message: '' });
+    setIsSubmitting(false);
   };
 
   return (

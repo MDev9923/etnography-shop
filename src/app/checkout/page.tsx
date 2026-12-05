@@ -78,11 +78,19 @@ export default function CheckoutPage() {
       `&su=${subject}` +
       `&body=${body}`;
 
-    window.open(
-      gmailUrl,
-      '_blank',
-      'noopener,noreferrer'
-    );
+    // Fallback to mailto if Gmail is blocked
+    const mailtoUrl = `mailto:etnography35mk@gmail.com?subject=${subject}&body=${body}`;
+
+    try {
+      window.open(
+        gmailUrl,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } catch (error) {
+      console.error('Failed to open Gmail:', error);
+      window.location.href = mailtoUrl;
+    }
 
     // Clear cart after successful order
     clearCart();
