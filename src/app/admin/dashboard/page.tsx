@@ -1055,7 +1055,6 @@ export default function AdminDashboard() {
                           <th className="px-4 py-3 text-black">Гого</th>
                           <th className="px-4 py-3 text-black">Статус</th>
                           <th className="px-4 py-3 text-black">Видливо</th>
-                          <th className="px-4 py-3 text-black">Исклучи</th>
                           <th className="px-4 py-3 text-black">Датум на Продажба</th>
                           <th className="px-4 py-3 text-black">Акции</th>
                         </tr>
@@ -1089,15 +1088,6 @@ export default function AdminDashboard() {
                               ) : (
                                 <EyeOff className="h-5 w-5 text-gray-400" />
                               )}
-                            </td>
-                            <td className="px-4 py-3 text-black">
-                              <button
-                                onClick={() => void handleToggleExcludeFromFinancials(product)}
-                                aria-label={product.exclude_from_financials ? 'Include in financials' : 'Exclude from financials'}
-                                className={product.exclude_from_financials ? 'text-red-600 hover:text-red-800' : 'text-gray-400 hover:text-gray-600'}
-                              >
-                                {product.exclude_from_financials ? <X className="h-5 w-5" /> : <div className="h-5 w-5" />}
-                              </button>
                             </td>
                             <td className="px-4 py-3 text-sm text-black">{product.soldDate ? new Date(product.soldDate).toLocaleDateString() : '-'}</td>
                             <td className="px-4 py-3">
