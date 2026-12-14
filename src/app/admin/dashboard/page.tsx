@@ -1062,7 +1062,7 @@ export default function AdminDashboard() {
                       </thead>
                       <tbody className="divide-y divide-gray-200">
                         {financialSummary.products.map((product: any) => (
-                          <tr key={product.id} className="hover:bg-gray-50">
+                          <tr key={product.id} className={`hover:bg-gray-50 ${product.status === 'available' ? 'bg-gray-50 opacity-60' : ''}`}>
                             <td className="px-4 py-3 font-medium text-black">{product.name}</td>
                             <td className="px-4 py-3 text-black">{product.sellingPriceMKD?.toFixed(0) || '-'} ден</td>
                             <td className="px-4 py-3 text-black">{product.purchaseAmountMKD?.toFixed(0) || '-'} ден</td>
