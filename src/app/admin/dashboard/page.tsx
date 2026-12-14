@@ -1018,9 +1018,11 @@ export default function AdminDashboard() {
                           <th className="px-4 py-3 text-black">Профит</th>
                           <th className="px-4 py-3 text-black">Матеј</th>
                           <th className="px-4 py-3 text-black">Гого</th>
+                          <th className="px-4 py-3 text-black">Статус</th>
                           <th className="px-4 py-3 text-black">Видливо</th>
                           <th className="px-4 py-3 text-black">Исклучи</th>
                           <th className="px-4 py-3 text-black">Датум на Продажба</th>
+                          <th className="px-4 py-3 text-black">Акции</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -1033,6 +1035,19 @@ export default function AdminDashboard() {
                             <td className="px-4 py-3 text-green-600 font-medium text-black">{product.profitMKD?.toFixed(0) || '-'} ден</td>
                             <td className="px-4 py-3 text-black">{product.matejMKD?.toFixed(0) || '-'} ден</td>
                             <td className="px-4 py-3 text-black">{product.gogoMKD?.toFixed(0) || '-'} ден</td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`px-2 py-1 rounded text-xs font-semibold ${
+                                  product.status === 'sold'
+                                    ? 'bg-gray-200 text-gray-800'
+                                    : product.status === 'available'
+                                    ? 'bg-green-100 text-green-800'
+                                    : 'bg-yellow-100 text-yellow-800'
+                                }`}
+                              >
+                                {product.status === 'sold' ? 'Sold' : product.status === 'available' ? 'Available' : product.status}
+                              </span>
+                            </td>
                             <td className="px-4 py-3 text-black">
                               {product.visible_in_catalog ? (
                                 <Eye className="h-5 w-5 text-green-600" />
@@ -1050,6 +1065,18 @@ export default function AdminDashboard() {
                               </button>
                             </td>
                             <td className="px-4 py-3 text-sm text-black">{product.soldDate ? new Date(product.soldDate).toLocaleDateString() : '-'}</td>
+                            <td className="px-4 py-3">
+                              <button
+                                onClick={() => {
+                                  resetForm();
+                                  setEditingProduct(product);
+                                  setShowModal(true);
+                                }}
+                                className="text-blue-600 hover:text-blue-800 text-sm mr-2"
+                              >
+                                Уреди
+                              </button>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
