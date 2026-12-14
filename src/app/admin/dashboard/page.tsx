@@ -414,6 +414,41 @@ export default function AdminDashboard() {
     await fetchFinancialSummary();
   };
 
+  const toggleProductStatus = async (productId: number, currentStatus: string) => {
+    const token = localStorage.getItem('adminToken');
+    const newStatus = currentStatus === 'sold' ? 'available' : 'sold';
+    const response = await fetch(`${API_URL}/api/products/${productId}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status: newStatus }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update product status');
+    }
+
+    await fetchFinancialSummary();
+  };
+
+  const deleteProduct = async (productId: number) => {
+    const token = localStorage.getItem('adminToken');
+    const response = await fetch(`${API_URL}/api/products/${productId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to delete product');
+    }
+
+    await fetchFinancialSummary();
+  };
+
   const openAddExpenseModal = () => {
     setEditingExpense(null);
     setExpenseFormData({
@@ -1067,14 +1102,21 @@ export default function AdminDashboard() {
                             <td className="px-4 py-3 text-sm text-black">{product.soldDate ? new Date(product.soldDate).toLocaleDateString() : '-'}</td>
                             <td className="px-4 py-3">
                               <button
-                                onClick={() => {
-                                  resetForm();
-                                  setEditingProduct(product);
-                                  setShowModal(true);
-                                }}
-                                className="text-blue-600 hover:text-blue-800 text-sm mr-2"
+                                onClick={() => void toggleProductStatus(product.id, product.status)}
+                                className={`text-sm mr-2 ${product.status === 'sold' ? 'text-green-600 hover:text-green-800' : 'text-gray-500 hover:text-gray-700'}`}
+                                title={product.status === 'sold' ? 'Раздолжи' : 'Означи како продадено'}
                               >
-                                Уреди
+                                {product.status === 'sold' ? 'Раздолжено' : 'Продадено'}
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (confirm('Да избришете овој производ?')) {
+                                    void deleteProduct(product.id);
+                                  }
+                                }}
+                                className="text-red-600 hover:text-red-800 text-sm"
+                              >
+                                Избриши
                               </button>
                             </td>
                           </tr>
@@ -1136,9 +1178,9 @@ export default function AdminDashboard() {
                                 <button
                                   onClick={() => toggleExpenseStatus(expense.id, expense.status)}
                                   className={`text-sm mr-2 ${expense.status === 'done' ? 'text-gray-500 hover:text-gray-700' : 'text-green-600 hover:text-green-800'}`}
-                                  title={expense.status === 'done' ? 'Mark as pending' : 'Mark as done'}
+                                  title={expense.status === 'done' ? 'Означи како pending' : 'Раздолжи'}
                                 >
-                                  {expense.status === 'done' ? 'Undo' : 'Done'}
+                                  {expense.status === 'done' ? 'Undo' : 'Раздолжено'}
                                 </button>
                                 <button
                                   onClick={() => openEditExpenseModal(expense)}
