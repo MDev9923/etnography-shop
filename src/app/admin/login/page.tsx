@@ -1,5 +1,7 @@
 'use client';
 
+import { ADMIN_API_URL } from '@/lib/adminApi';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
@@ -17,8 +19,7 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003';
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
+      const response = await fetch(`${ADMIN_API_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
