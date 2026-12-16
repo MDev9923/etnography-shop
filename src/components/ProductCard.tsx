@@ -49,7 +49,6 @@ interface Product {
   category: string;
   status?: 'available' | 'sold';
   condition: string;
-  priceEUR: number | null;
   priceMKD: number | null;
   description: {
     en: string;
@@ -71,14 +70,13 @@ export function ProductCard({
   product,
   showConditionBadge = true,
 }: ProductCardProps) {
-  const { language, currency } = useApp();
+  const { language } = useApp();
   const { addToCart, canAddToCart, getCartQuantity } = useCart();
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const price =
-    currency === 'EUR' ? product.priceEUR : product.priceMKD;
+  const price = product.priceMKD;
 
-  const formattedPrice = formatPrice(price ?? 0, currency);
+  const formattedPrice = formatPrice(price ?? 0);
 
   const productName =
     product.name[language] || product.name.en || product.brand;
@@ -253,7 +251,6 @@ export function ProductCard({
                     slug: product.slug,
                     name: productName,
                     brand: product.brand,
-                    priceEUR: product.priceEUR,
                     priceMKD: product.priceMKD,
                     image: imageUrl,
                     nameEN: product.name.en,

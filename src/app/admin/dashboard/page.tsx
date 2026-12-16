@@ -5,6 +5,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Edit, Trash2, LogOut, Search, Upload, Eye, EyeOff, X } from 'lucide-react';
 
+import { formatPrice } from '@/lib/utils';
 import { ADMIN_API_URL as API_URL } from '@/lib/adminApi';
 
 function getImageUrl(value: string): string {
@@ -1319,8 +1320,8 @@ export default function AdminDashboard() {
                     </td>
 
                     <td className="px-4 py-3 text-gray-900">
-                      {product.priceEUR != null
-                        ? `€${Math.round(product.priceEUR)}`
+                      {product.priceMKD != null
+                        ? formatPrice(product.priceMKD)
                         : '—'}
                     </td>
 
@@ -1620,27 +1621,6 @@ export default function AdminDashboard() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="block text-sm font-medium text-gray-700">
-                  Price (EUR)
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={formData.price_eur}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      setFormData((previous) => ({
-                        ...previous,
-                        price_eur: value,
-                        price_mkd:
-                          value === ''
-                            ? ''
-                            : (Number(value) * 62).toFixed(0),
-                      }));
-                    }}
-                    className={`${inputClass} mt-1`}
-                  />
-                </label>
 
                 <label className="block text-sm font-medium text-gray-700">
                   Price (MKD)
@@ -2161,27 +2141,6 @@ export default function AdminDashboard() {
                   </label>
 
                   <label className="block text-sm font-medium text-gray-700">
-                    Purchase Amount (EUR)
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={formData.purchase_amount_eur}
-                      onChange={(e) =>
-                        setFormData((previous) => ({
-                          ...previous,
-                          purchase_amount_eur: e.target.value,
-                          purchase_amount_mkd:
-                            e.target.value === ''
-                              ? ''
-                              : Math.round(Number(e.target.value) * 62).toString(),
-                        }))
-                      }
-                      className={`${inputClass} mt-1`}
-                    />
-                  </label>
-
-                  <label className="block text-sm font-medium text-gray-700">
                     Purchase Amount (MKD)
                     <input
                       type="number"
@@ -2204,28 +2163,6 @@ export default function AdminDashboard() {
 
                   {formData.status === 'sold' && (
                     <>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Selling Price (EUR)
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={formData.selling_price_eur}
-                          onChange={(e) =>
-                            setFormData((previous) => ({
-                              ...previous,
-                              selling_price_eur: e.target.value,
-                              selling_price_mkd:
-                                e.target.value === ''
-                                  ? ''
-                                  : Math.round(Number(e.target.value) * 62).toString(),
-                            }))
-                          }
-                          className={`${inputClass} mt-1`}
-                          required
-                        />
-                      </label>
-
                       <label className="block text-sm font-medium text-gray-700">
                         Selling Price (MKD)
                         <input

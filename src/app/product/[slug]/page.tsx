@@ -47,7 +47,6 @@ type Product = {
   filmType?: string;
   mount: string;
   condition: string;
-  priceEUR: number | null;
   priceMKD: number | null;
   description: {
     en: string;
@@ -124,7 +123,7 @@ function getImageUrl(value?: string): string {
 }
 
 export default function ProductPage() {
-  const { language, currency } = useApp();
+  const { language } = useApp();
   const { addToCart, updateQuantity, canAddToCart, getCartQuantity } = useCart();
   const params = useParams();
   const slug = params.slug as string;
@@ -254,10 +253,9 @@ export default function ProductPage() {
 
   const isSold = product.status === 'sold';
 
-  const price =
-    currency === 'EUR' ? product.priceEUR : product.priceMKD;
+  const price = product.priceMKD;
 
-  const formattedPrice = formatPrice(price ?? 0, currency);
+  const formattedPrice = formatPrice(price ?? 0);
 
   const productName =
     product.name[language] || product.name.en || product.brand;
@@ -879,7 +877,6 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                           nameEN: product.name.en,
                           nameMK: product.name.mk,
                           brand: product.brand,
-                          priceEUR: product.priceEUR,
                           priceMKD: product.priceMKD,
                           image: product.images?.[0] ? getImageUrl(product.images[0]) : '/placeholder-product.jpg',
                           maxQuantity,

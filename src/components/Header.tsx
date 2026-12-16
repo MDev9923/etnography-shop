@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Menu, X, Globe, DollarSign, ShoppingBag } from 'lucide-react';
+import { Search, Menu, X, Globe, ShoppingBag } from 'lucide-react';
 
 import { getTranslation } from '@/lib/i18n';
 import { useApp } from '@/lib/context';
@@ -20,7 +20,7 @@ const navigation = [
 ];
 
 export function Header() {
-  const { language, currency, setLanguage, setCurrency } = useApp();
+  const { language, setLanguage } = useApp();
   const { isMuted, toggleMute, isPlaying, currentTrackTitle } = useAudio();
   const { cartCount } = useCart();
   const router = useRouter();
@@ -39,14 +39,6 @@ export function Header() {
     const newLanguage = language === 'en' ? 'mk' : 'en';
 
     setLanguage(newLanguage);
-    setCurrency(newLanguage === 'en' ? 'EUR' : 'MKD');
-  };
-
-  const toggleCurrency = () => {
-    const newCurrency = currency === 'EUR' ? 'MKD' : 'EUR';
-
-    setCurrency(newCurrency);
-    setLanguage(newCurrency === 'EUR' ? 'en' : 'mk');
   };
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -172,18 +164,6 @@ export function Header() {
             >
               <Globe aria-hidden="true" className="h-4 w-4" />
               <span>{language.toUpperCase()}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleCurrency}
-              aria-label={
-                language === 'mk' ? 'Промени валута' : 'Change currency'
-              }
-              className={controlClass}
-            >
-              <DollarSign aria-hidden="true" className="h-4 w-4" />
-              <span>{currency}</span>
             </button>
 
             <Link
@@ -320,18 +300,6 @@ export function Header() {
               >
                 <Globe aria-hidden="true" className="h-4 w-4" />
                 <span>{language.toUpperCase()}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleCurrency}
-                aria-label={
-                  language === 'mk' ? 'Промени валута' : 'Change currency'
-                }
-                className={`${controlClass} flex-1`}
-              >
-                <DollarSign aria-hidden="true" className="h-4 w-4" />
-                <span>{currency}</span>
               </button>
 
               <Link

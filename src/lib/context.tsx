@@ -1,25 +1,21 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Language, Currency } from './i18n';
+import { Language } from './i18n';
 
 interface AppContextType {
   language: Language;
-  currency: Currency;
   setLanguage: (lang: Language) => void;
-  setCurrency: (curr: Currency) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('en');
-  const [currency, setCurrencyState] = useState<Currency>('EUR');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const savedLang = localStorage.getItem('language') as Language;
-      const savedCurr = localStorage.getItem('currency') as Currency;
       
       if (savedLang && (savedLang === 'en' || savedLang === 'mk')) {
         setLanguageState(savedLang);
@@ -30,9 +26,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       }
       
-      if (savedCurr && (savedCurr === 'EUR' || savedCurr === 'MKD')) {
-        setCurrencyState(savedCurr);
-      }
     }
   }, []);
 
@@ -43,19 +36,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const setCurrency = (curr: Currency) => {
-    setCurrencyState(curr);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('currency', curr);
-    }
-  };
-
   return (
     <AppContext.Provider value={{
       language,
-      currency,
-      setLanguage,
-      setCurrency
+      setLanguage
     }}>
       {children}
     </AppContext.Provider>

@@ -7,7 +7,6 @@ export interface CartItem {
   slug: string;
   name: string;
   brand: string;
-  priceEUR: number | null;
   priceMKD: number | null;
   image: string;
   quantity: number;
@@ -22,7 +21,7 @@ interface CartContextType {
   removeFromCart: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
-  cartTotal: { EUR: number; MKD: number };
+  cartTotal: number;
   cartCount: number;
   canAddToCart: (id: number, maxQuantity: number) => boolean;
   getCartQuantity: (id: number) => number;
@@ -96,11 +95,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const cartTotal = cart.reduce(
-    (total, item) => ({
-      EUR: total.EUR + ((item.priceEUR || 0) * item.quantity),
-      MKD: total.MKD + ((item.priceMKD || 0) * item.quantity),
-    }),
-    { EUR: 0, MKD: 0 }
+    (total, item) => total + (item.priceMKD ?? 0) * item.quantity,
+    0
   );
 
   const cartCount = cart.length;
