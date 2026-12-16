@@ -184,6 +184,7 @@ export const translations: Record<Language, Translation> = {
       contactInfo: 'Contact Info'
     },
     common: {
+      quantity: 'Quantity',
       loading: 'Loading...',
       error: 'An error occurred',
       search: 'Search products...',
@@ -267,7 +268,7 @@ export const translations: Record<Language, Translation> = {
         category: 'Категорија',
         type: 'Тип',
         filmType: 'Тип на филм',
-        mount: 'Монт',
+        mount: 'Приклучок за објектив',
         condition: 'Состојба',
         priceRange: 'Ценовен Ранг (MKD)'
       },
@@ -300,7 +301,7 @@ export const translations: Record<Language, Translation> = {
         allCategories: 'Сите Категории',
         allTypes: 'Сите Типови',
         allFilmTypes: 'Сите типови филм',
-        allMounts: 'Сите Монти',
+        allMounts: 'Сите приклучоци',
         allConditions: 'Сите Состојби',
         min: 'Мин',
         max: 'Макс',
@@ -426,6 +427,7 @@ export const translations: Record<Language, Translation> = {
       contactInfo: 'Контакт Информации'
     },
     common: {
+      quantity: 'Количина',
       loading: 'Вчитување...',
       error: 'Се појави грешка',
       search: 'Пребарај производи...',
