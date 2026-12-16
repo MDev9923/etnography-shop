@@ -5,9 +5,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Edit, Trash2, LogOut, Search, Upload, Eye, EyeOff, X } from 'lucide-react';
 
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003'
-).replace(/\/+$/, '');
+import { ADMIN_API_URL as API_URL } from '@/lib/adminApi';
 
 function getImageUrl(value: string): string {
   let url = value.trim();
