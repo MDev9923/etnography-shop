@@ -23,7 +23,6 @@ type Product = {
   status?: 'available' | 'sold';
   mount: string;
   condition: string;
-  priceEUR: number | null;
   priceMKD: number | null;
   description: {
     en: string;
@@ -47,7 +46,7 @@ const initialFilters = {
 };
 
 function CatalogContent() {
-  const { language, currency } = useApp();
+  const { language } = useApp();
   const searchParams = useSearchParams();
 
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -129,7 +128,7 @@ function CatalogContent() {
       }
 
       const selectedPrice =
-        currency === 'EUR' ? product.priceEUR : product.priceMKD;
+        product.priceMKD;
 
       if (filters.brand && product.brand !== filters.brand) return false;
       if (filters.category && product.category !== filters.category) return false;
@@ -165,17 +164,17 @@ function CatalogContent() {
       switch (sortBy) {
         case 'priceLowHigh':
           return (
-            ((currency === 'EUR' ? a.priceEUR : a.priceMKD) ??
+            (a.priceMKD ??
               Number.POSITIVE_INFINITY) -
-            ((currency === 'EUR' ? b.priceEUR : b.priceMKD) ??
+            (b.priceMKD ??
               Number.POSITIVE_INFINITY)
           );
 
         case 'priceHighLow':
           return (
-            ((currency === 'EUR' ? b.priceEUR : b.priceMKD) ??
+            (b.priceMKD ??
               Number.NEGATIVE_INFINITY) -
-            ((currency === 'EUR' ? a.priceEUR : a.priceMKD) ??
+            (a.priceMKD ??
               Number.NEGATIVE_INFINITY)
           );
 
@@ -189,7 +188,7 @@ function CatalogContent() {
     });
 
     return filtered;
-  }, [allProducts, filters, sortBy, currency, language]);
+  }, [allProducts, filters, sortBy, language]);
 
   const clearFilters = () => {
     setFilters({ ...initialFilters });

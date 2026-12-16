@@ -13,7 +13,7 @@ import Link from 'next/link';
 
 export default function CheckoutPage() {
   const { cart, removeFromCart, updateQuantity, clearCart, cartTotal } = useCart();
-  const { language, currency } = useApp();
+  const { language } = useApp();
   const router = useRouter();
 
   const [formData, setFormData] = useState({
@@ -60,10 +60,10 @@ export default function CheckoutPage() {
       formData.address || '-',
       '',
       language === 'mk' ? 'Продукти:' : 'Products:',
-      ...cart.map((item, index) => `${index + 1}. ${item.brand} ${language === 'mk' ? item.nameMK : item.nameEN} x${item.quantity} - ${currency === 'EUR' ? `€${Math.round((item.priceEUR || 0) * item.quantity)}` : `${Math.round((item.priceMKD || 0) * item.quantity)} ден`}`),
+      ...cart.map((item, index) => `${index + 1}. ${item.brand} ${language === 'mk' ? item.nameMK : item.nameEN} x${item.quantity} - ${formatPrice((item.priceMKD || 0) * item.quantity)}`),
       '',
       language === 'mk' ? 'Вкупно:' : 'Total:',
-      currency === 'EUR' ? `€${Math.round(cartTotal.EUR || 0)}` : `${Math.round(cartTotal.MKD || 0)} ден`,
+      formatPrice(cartTotal),
       '',
       language === 'mk' ? 'Белешки:' : 'Notes:',
       formData.notes || '-',
@@ -174,9 +174,7 @@ export default function CheckoutPage() {
                 <div className="flex-1">
                   <h3 className="font-semibold text-white">{item.brand} {item.name}</h3>
                   <p className="text-lg font-bold text-white mt-2">
-                    {currency === 'EUR'
-                      ? `€${Math.round(item.priceEUR || 0)}`
-                      : `${Math.round(item.priceMKD || 0)} ден`}
+                    {formatPrice(item.priceMKD || 0)}
                   </p>
                   <div className="flex items-center gap-2 mt-3">
                     <button
@@ -282,9 +280,7 @@ export default function CheckoutPage() {
                   <div className="flex justify-between text-lg font-bold text-white mb-4">
                     <span>{language === 'mk' ? 'Вкупно' : 'Total'}</span>
                     <span>
-                      {currency === 'EUR'
-                        ? `€${Math.round(cartTotal.EUR || 0)}`
-                        : `${Math.round(cartTotal.MKD || 0)} ден`}
+                      {formatPrice(cartTotal)}
                     </span>
                   </div>
 

@@ -1,5 +1,4 @@
 export type Language = 'en' | 'mk';
-export type Currency = 'EUR' | 'MKD';
 export interface Translation {
   [key: string]: string | Translation;
 }
@@ -35,7 +34,7 @@ export const translations: Record<Language, Translation> = {
         filmType: 'Film Type',
         mount: 'Mount',
         condition: 'Condition',
-        priceRange: 'Price Range'
+        priceRange: 'Price Range (MKD)'
       },
       categories: {
         camera: 'Cameras',
@@ -189,7 +188,6 @@ export const translations: Record<Language, Translation> = {
       error: 'An error occurred',
       search: 'Search products...',
       language: 'Language',
-      currency: 'Currency',
       price: 'Price',
       brand: 'Brand',
       category: 'Category',
@@ -271,7 +269,7 @@ export const translations: Record<Language, Translation> = {
         filmType: 'Тип на филм',
         mount: 'Монт',
         condition: 'Состојба',
-        priceRange: 'Ценовен Ранг'
+        priceRange: 'Ценовен Ранг (MKD)'
       },
       categories: {
         camera: 'Фотоапарати',
@@ -432,7 +430,6 @@ export const translations: Record<Language, Translation> = {
       error: 'Се појави грешка',
       search: 'Пребарај производи...',
       language: 'Јазик',
-      currency: 'Валута',
       price: 'Цена',
       brand: 'Бренд',
       category: 'Категорија',

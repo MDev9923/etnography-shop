@@ -10,7 +10,6 @@ type Product = {
   filmType?: string;
   mount: string;
   condition: string;
-  priceEUR: number | null;
   priceMKD: number | null;
   description: { en: string; mk: string };
   specs: Record<string, any>;
