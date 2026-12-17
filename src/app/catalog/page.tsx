@@ -1,5 +1,7 @@
 'use client';
 
+import { getThreadSize } from '@/lib/threadSize';
+
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/Header';
@@ -7,7 +9,7 @@ import { Footer } from '@/components/Footer';
 import { ProductCard } from '@/components/ProductCard';
 import { useApp } from '@/lib/context';
 import { getTranslation } from '@/lib/i18n';
-import { Filter, X, ChevronDown } from 'lucide-react';
+import { Filter, X, ChevronDown, RotateCcw } from 'lucide-react';
 
 type Product = {
   id: number;
@@ -38,6 +40,7 @@ const initialFilters = {
   filmDigital: '',
   filmType: '',
   mount: '',
+  threadSize: '',
   condition: '',
   minPrice: '',
   maxPrice: '',
@@ -95,6 +98,12 @@ function CatalogContent() {
     [allProducts]
   );
 
+  const availableThreadSizes = useMemo(
+    () => Array.from(new Set(allProducts.map(getThreadSize).filter(Boolean)))
+      .sort((a, b) => Number(a) - Number(b)),
+    [allProducts]
+  );
+
   const uniqueMounts = useMemo(
     () =>
       Array.from(
@@ -132,11 +141,13 @@ function CatalogContent() {
 
       if (filters.brand && product.brand !== filters.brand) return false;
       if (filters.category && product.category !== filters.category) return false;
-      if (filters.filmDigital && product.filmDigital !== filters.filmDigital) {
+      const productType = product.filmDigital === 'film' ? 'analog' : product.filmDigital;
+      if (filters.filmDigital && productType !== filters.filmDigital) {
         return false;
       }
       if (filters.filmType && product.filmType !== filters.filmType) return false;
       if (filters.mount && product.mount !== filters.mount) return false;
+      if (filters.threadSize && getThreadSize(product) !== filters.threadSize) return false;
       if (filters.condition && product.condition !== filters.condition) {
         return false;
       }
@@ -194,9 +205,7 @@ function CatalogContent() {
     setFilters({ ...initialFilters });
   };
 
-  const hasActiveFilters = Object.keys(filters).some(
-    (key) => key !== 'showSold' && filters[key as keyof typeof filters] !== ''
-  );
+  const hasActiveFilters = Object.values(filters).some(Boolean);
 
   // JSX variable keeps inputs mounted when filter state changes.
   const filterSidebar = (
@@ -205,12 +214,10 @@ function CatalogContent() {
         <button
           type="button"
           onClick={clearFilters}
-          className={`text-sm font-medium transition-colors ${
-            hasActiveFilters
-              ? 'text-red-600 hover:text-red-700 bg-red-50 px-3 py-1 rounded-lg'
-              : 'text-gray-500 hover:text-primary'
-          }`}
+          disabled={!hasActiveFilters}
+          className="mb-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm font-medium text-white transition-colors enabled:hover:border-red-400/60 enabled:hover:bg-red-500/10 enabled:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:border-border disabled:bg-transparent disabled:text-neutral-400"
         >
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
           {getTranslation(language, 'catalog.clearFilters')}
         </button>
       </div>
@@ -273,6 +280,8 @@ function CatalogContent() {
               ...prev,
               category: value,
               filmType: '',
+              mount: '',
+              threadSize: '',
             }));
           }}
           className="w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
@@ -317,27 +326,28 @@ function CatalogContent() {
           value={filters.filmDigital}
           onChange={(e) => {
             const value = e.target.value;
-            setFilters((prev) => ({ ...prev, filmDigital: value }));
+            setFilters((prev) => ({
+              ...prev,
+              filmDigital: value,
+              filmType: prev.category === 'film' || value === 'analog' ? prev.filmType : '',
+            }));
           }}
           className="w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
         >
           <option value="">
             {getTranslation(language, 'catalog.common.allTypes')}
           </option>
-          <option value="film">
-            {getTranslation(language, 'catalog.types.film')}
+          <option value="analog">
+            {getTranslation(language, 'catalog.types.analog')}
           </option>
           <option value="digital">
             {getTranslation(language, 'catalog.types.digital')}
-          </option>
-          <option value="both">
-            {getTranslation(language, 'catalog.types.both')}
           </option>
         </select>
       </div>
 
       {/* Film Type Filter */}
-      {(filters.category === 'film' || (filters.category === 'camera' && (filters.filmDigital === 'film' || filters.filmDigital === 'analog'))) && (
+      {(filters.category === 'film' || (filters.category === 'camera' && filters.filmDigital === 'analog')) && (
         <div className="mb-6">
           <label className="block text-sm font-medium text-foreground mb-2">
             {getTranslation(language, 'catalog.filterBy.filmType')}
@@ -413,6 +423,25 @@ function CatalogContent() {
       )}
 
       {/* Mount Filter */}
+      {filters.category === 'lensFilter' && (
+        <label className="block mb-6 text-sm font-medium text-foreground">
+          {getTranslation(language, 'catalog.filterBy.threadSize')}
+          <select
+            value={filters.threadSize}
+            onChange={(e) => {
+              const threadSize = e.target.value;
+              setFilters((prev) => ({ ...prev, threadSize }));
+            }}
+            className="mt-2 w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+          >
+            <option value="">{getTranslation(language, 'catalog.common.allThreadSizes')}</option>
+            {availableThreadSizes.map((size) => (
+              <option key={size} value={size}>{size} mm</option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {filters.category === 'lens' && (
         <div className="mb-6">
           <label className="block text-sm font-medium text-foreground mb-2">

@@ -1,5 +1,7 @@
 'use client';
 
+import { getThreadSize, threadSizes } from '@/lib/threadSize';
+
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -98,6 +100,7 @@ interface ProductForm {
   film_digital: string;
   film_type: string;
   mount: string;
+  threadSize: string;
   condition: string;
   price_eur: string;
   price_mkd: string;
@@ -144,6 +147,7 @@ function createEmptyForm(): ProductForm {
     film_digital: '',
     film_type: '',
     mount: '',
+    threadSize: '',
     condition: 'good',
     price_eur: '',
     price_mkd: '',
@@ -650,6 +654,12 @@ export default function AdminDashboard() {
     setSaving(true);
 
     try {
+      const specs = { ...editingProduct?.specs };
+      if (formData.category === 'lensFilter' && formData.threadSize) {
+        specs.threadSize = Number(formData.threadSize);
+      } else if (editingProduct?.category === 'lensFilter') {
+        delete specs.threadSize;
+      }
       const payload = {
         name: {
           en: formData.name_en,
@@ -670,7 +680,7 @@ export default function AdminDashboard() {
           en: formData.description_en,
           mk: formData.description_mk,
         },
-        specs: editingProduct?.specs || {},
+        specs,
         images: formData.images.map(getImageUrl),
         thumbnailIndex: formData.thumbnail_index,
         // Sold fields
@@ -747,6 +757,7 @@ export default function AdminDashboard() {
       film_digital: product.filmDigital ?? product.film_digital ?? '',
       film_type: product.filmType ?? product.film_type ?? '',
       mount: product.mount || '',
+      threadSize: getThreadSize(product),
       condition: product.condition || 'good',
       price_eur:
         product.priceEUR == null ? '' : String(product.priceEUR),
@@ -1595,6 +1606,28 @@ export default function AdminDashboard() {
                       <option value="LR44" />
                       <option value="No battery required" />
                     </datalist>
+                  </label>
+                )}
+
+                {formData.category === 'lensFilter' && (
+                  <label className="block text-sm font-medium text-gray-700">
+                    Thread size (mm)
+                    <select
+                      value={formData.threadSize}
+                      onChange={(e) => {
+                        const threadSize = e.target.value;
+                        setFormData((previous) => ({ ...previous, threadSize }));
+                      }}
+                      className={`${inputClass} mt-1`}
+                    >
+                      <option value="">Select thread size</option>
+                      {formData.threadSize && !threadSizes.includes(Number(formData.threadSize)) && (
+                        <option value={formData.threadSize}>{formData.threadSize} mm</option>
+                      )}
+                      {threadSizes.map((size) => (
+                        <option key={size} value={size}>{size} mm</option>
+                      ))}
+                    </select>
                   </label>
                 )}
 

@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
   :root {
     --background: 0 0% 0%; /* Black background */
     --foreground: 0 0% 100%; /* White text */
