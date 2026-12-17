@@ -98,14 +98,9 @@ export function ProductCard({
   const canAdd = canAddToCart(product.id, maxQuantity);
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+    <div className="bg-neutral-950 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
       <Link href={productUrl} className="block">
-        <div
-          className="group relative aspect-[4/3] bg-white overflow-hidden bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: "url('/camera-bg.png')",
-          }}
-        >
+        <div className="group relative aspect-[4/3] overflow-hidden bg-white bg-[url('/camera-bg.png')] bg-cover bg-center">
           <img
             key={imageUrl}
             src={imageUrl}
@@ -142,23 +137,26 @@ export function ProductCard({
         </div>
       </Link>
 
-      <div className="p-3 flex flex-col flex-1">
+      <div
+        className="p-3 flex flex-col flex-1 bg-cover bg-center"
+        style={{ backgroundImage: "linear-gradient(#070707e0, #070707e0), url('/market-bg.jpg')" }}
+      >
         <div className="mb-2">
           <Link href={productUrl}>
-            <h3 className="text-base font-semibold text-gray-900 line-clamp-2 hover:text-gray-700 transition-colors">
+            <h3 className="text-base font-semibold text-white line-clamp-2 hover:text-red-300 transition-colors">
               {productName}
             </h3>
           </Link>
-          <span className="text-xs text-gray-500">{product.brand}</span>
+          <span className="text-xs text-neutral-300">{product.brand}</span>
         </div>
 
         {/* Short specs row */}
-        <div className="mb-3 flex flex-wrap gap-2 text-xs text-gray-600">
+        <div className="mb-3 flex flex-wrap gap-2 text-xs text-neutral-200">
           {(() => {
             const filmType = product.specs?.filmType;
             if (filmType && typeof filmType === 'string') {
               return (
-                <span className="bg-gray-100 px-2 py-0.5 rounded">
+                <span className="bg-white/10 px-2 py-0.5 rounded">
                   {String(getTranslation(language, `catalog.filmTypes.${filmType.replace(/-/g, '')}`) || filmType)}
                 </span>
               );
@@ -169,7 +167,7 @@ export function ProductCard({
             const filmDigital = product.filmDigital;
             if (filmDigital && typeof filmDigital === 'string') {
               return (
-                <span className="bg-gray-100 px-2 py-0.5 rounded">
+                <span className="bg-white/10 px-2 py-0.5 rounded">
                   {String(getTranslation(language, `catalog.types.${filmDigital}`) || filmDigital)}
                 </span>
               );
@@ -180,7 +178,7 @@ export function ProductCard({
             const mount = product.mount;
             if (mount && typeof mount === 'string' && mount !== 'N/A') {
               return (
-                <span className="bg-gray-100 px-2 py-0.5 rounded">
+                <span className="bg-white/10 px-2 py-0.5 rounded">
                   {mount}
                 </span>
               );
@@ -191,7 +189,7 @@ export function ProductCard({
 
         <div className="mt-auto">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="text-lg font-bold text-gray-900">
+            <span className="text-lg font-bold text-white">
               {formattedPrice}
             </span>
 
@@ -213,7 +211,7 @@ export function ProductCard({
               className={`w-full px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-colors duration-200 text-sm ${
                 canAdd
                   ? 'bg-red-600 text-white hover:bg-red-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-gray-300 text-neutral-300 cursor-not-allowed'
               }`}
             >
               <ShoppingCart className="h-4 w-4" />
