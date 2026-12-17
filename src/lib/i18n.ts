@@ -262,7 +262,7 @@ export const translations: Record<Language, Translation> = {
       newest: 'Најнови прво',
       oldest: 'Најстари прво',
       noProducts: 'Не се пронајдени производи што одговараат на вашите критериуми.',
-      clearFilters: 'Исчисти Филтри',
+      clearFilters: 'Исчисти филтри',
       filterBy: {
         brand: 'Бренд',
         category: 'Категорија',

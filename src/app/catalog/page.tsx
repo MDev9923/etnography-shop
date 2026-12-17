@@ -7,7 +7,7 @@ import { Footer } from '@/components/Footer';
 import { ProductCard } from '@/components/ProductCard';
 import { useApp } from '@/lib/context';
 import { getTranslation } from '@/lib/i18n';
-import { Filter, X, ChevronDown } from 'lucide-react';
+import { Filter, X, ChevronDown, RotateCcw } from 'lucide-react';
 
 type Product = {
   id: number;
@@ -195,9 +195,7 @@ function CatalogContent() {
     setFilters({ ...initialFilters });
   };
 
-  const hasActiveFilters = Object.keys(filters).some(
-    (key) => key !== 'showSold' && filters[key as keyof typeof filters] !== ''
-  );
+  const hasActiveFilters = Object.values(filters).some(Boolean);
 
   // JSX variable keeps inputs mounted when filter state changes.
   const filterSidebar = (
@@ -206,12 +204,10 @@ function CatalogContent() {
         <button
           type="button"
           onClick={clearFilters}
-          className={`text-sm font-medium transition-colors ${
-            hasActiveFilters
-              ? 'text-red-600 hover:text-red-700 bg-red-50 px-3 py-1 rounded-lg'
-              : 'text-gray-500 hover:text-primary'
-          }`}
+          disabled={!hasActiveFilters}
+          className="mb-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm font-medium text-white transition-colors enabled:hover:border-red-400/60 enabled:hover:bg-red-500/10 enabled:hover:text-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:border-border disabled:bg-transparent disabled:text-neutral-400"
         >
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
           {getTranslation(language, 'catalog.clearFilters')}
         </button>
       </div>
