@@ -132,7 +132,8 @@ function CatalogContent() {
 
       if (filters.brand && product.brand !== filters.brand) return false;
       if (filters.category && product.category !== filters.category) return false;
-      if (filters.filmDigital && product.filmDigital !== filters.filmDigital) {
+      const productType = product.filmDigital === 'film' ? 'analog' : product.filmDigital;
+      if (filters.filmDigital && productType !== filters.filmDigital) {
         return false;
       }
       if (filters.filmType && product.filmType !== filters.filmType) return false;
@@ -317,27 +318,28 @@ function CatalogContent() {
           value={filters.filmDigital}
           onChange={(e) => {
             const value = e.target.value;
-            setFilters((prev) => ({ ...prev, filmDigital: value }));
+            setFilters((prev) => ({
+              ...prev,
+              filmDigital: value,
+              filmType: prev.category === 'film' || value === 'analog' ? prev.filmType : '',
+            }));
           }}
           className="w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
         >
           <option value="">
             {getTranslation(language, 'catalog.common.allTypes')}
           </option>
-          <option value="film">
-            {getTranslation(language, 'catalog.types.film')}
+          <option value="analog">
+            {getTranslation(language, 'catalog.types.analog')}
           </option>
           <option value="digital">
             {getTranslation(language, 'catalog.types.digital')}
-          </option>
-          <option value="both">
-            {getTranslation(language, 'catalog.types.both')}
           </option>
         </select>
       </div>
 
       {/* Film Type Filter */}
-      {(filters.category === 'film' || (filters.category === 'camera' && (filters.filmDigital === 'film' || filters.filmDigital === 'analog'))) && (
+      {(filters.category === 'film' || (filters.category === 'camera' && filters.filmDigital === 'analog')) && (
         <div className="mb-6">
           <label className="block text-sm font-medium text-foreground mb-2">
             {getTranslation(language, 'catalog.filterBy.filmType')}
