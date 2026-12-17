@@ -98,7 +98,7 @@ export function ProductCard({
   const canAdd = canAddToCart(product.id, maxQuantity);
 
   return (
-    <div className="bg-neutral-950 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+    <div className="bg-neutral-950 rounded-lg border border-neutral-700 shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
       <Link href={productUrl} className="block">
         <div className="group relative aspect-[4/3] overflow-hidden bg-white bg-[url('/camera-bg.png')] bg-cover bg-center">
           <img
@@ -139,7 +139,7 @@ export function ProductCard({
 
       <div
         className="p-3 flex flex-col flex-1 bg-cover bg-center"
-        style={{ backgroundImage: "linear-gradient(#070707e0, #070707e0), url('/market-bg.jpg')" }}
+        style={{ backgroundImage: "linear-gradient(rgb(7 7 7 / 70%), rgb(7 7 7 / 70%)), url('/market-bg.jpg')" }}
       >
         <div className="mb-2">
           <Link href={productUrl}>
