@@ -1,5 +1,7 @@
 'use client';
 
+import { getThreadSize } from '@/lib/threadSize';
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -276,6 +278,7 @@ export default function ProductPage() {
   );
 
   const categoryFilterUrl = `/catalog?category=${product.category}`;
+  const threadSize = getThreadSize(product);
 
   const typeText = product.filmDigital
     ? getTranslation(
@@ -723,10 +726,12 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                       return (
                         <div key={key} className="flex items-start gap-3">
                           <dt className="min-w-0 text-sm font-medium text-gray-500 capitalize break-words">
-                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                            {key === 'threadSize' && threadSize
+                              ? getTranslation(language, 'catalog.filterBy.threadSize')
+                              : key.replace(/([A-Z])/g, ' $1').trim()}
                           </dt>
                           <dd className="text-sm text-gray-900 font-medium break-words">
-                            {String(value)}
+                            {key === 'threadSize' && threadSize ? `Ø${threadSize} mm` : String(value)}
                           </dd>
                         </div>
                       );

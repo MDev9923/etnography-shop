@@ -1,5 +1,7 @@
 'use client';
 
+import { getThreadSize } from '@/lib/threadSize';
+
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/Header';
@@ -38,6 +40,7 @@ const initialFilters = {
   filmDigital: '',
   filmType: '',
   mount: '',
+  threadSize: '',
   condition: '',
   minPrice: '',
   maxPrice: '',
@@ -95,6 +98,12 @@ function CatalogContent() {
     [allProducts]
   );
 
+  const availableThreadSizes = useMemo(
+    () => Array.from(new Set(allProducts.map(getThreadSize).filter(Boolean)))
+      .sort((a, b) => Number(a) - Number(b)),
+    [allProducts]
+  );
+
   const uniqueMounts = useMemo(
     () =>
       Array.from(
@@ -138,6 +147,7 @@ function CatalogContent() {
       }
       if (filters.filmType && product.filmType !== filters.filmType) return false;
       if (filters.mount && product.mount !== filters.mount) return false;
+      if (filters.threadSize && getThreadSize(product) !== filters.threadSize) return false;
       if (filters.condition && product.condition !== filters.condition) {
         return false;
       }
@@ -270,6 +280,8 @@ function CatalogContent() {
               ...prev,
               category: value,
               filmType: '',
+              mount: '',
+              threadSize: '',
             }));
           }}
           className="w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
@@ -411,6 +423,25 @@ function CatalogContent() {
       )}
 
       {/* Mount Filter */}
+      {filters.category === 'lensFilter' && (
+        <label className="block mb-6 text-sm font-medium text-foreground">
+          {getTranslation(language, 'catalog.filterBy.threadSize')}
+          <select
+            value={filters.threadSize}
+            onChange={(e) => {
+              const threadSize = e.target.value;
+              setFilters((prev) => ({ ...prev, threadSize }));
+            }}
+            className="mt-2 w-full px-3 py-2 bg-input border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+          >
+            <option value="">{getTranslation(language, 'catalog.common.allThreadSizes')}</option>
+            {availableThreadSizes.map((size) => (
+              <option key={size} value={size}>{size} mm</option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {filters.category === 'lens' && (
         <div className="mb-6">
           <label className="block text-sm font-medium text-foreground mb-2">

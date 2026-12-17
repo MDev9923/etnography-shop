@@ -33,6 +33,7 @@ export const translations: Record<Language, Translation> = {
         type: 'Type',
         filmType: 'Film Type',
         mount: 'Mount',
+        threadSize: 'Thread size',
         condition: 'Condition',
         priceRange: 'Price Range (MKD)'
       },
@@ -66,6 +67,7 @@ export const translations: Record<Language, Translation> = {
         allTypes: 'All Types',
         allFilmTypes: 'All Film Types',
         allMounts: 'All Mounts',
+        allThreadSizes: 'All thread sizes',
         allConditions: 'All Conditions',
         min: 'Min',
         max: 'Max',
@@ -269,6 +271,7 @@ export const translations: Record<Language, Translation> = {
         type: 'Тип',
         filmType: 'Тип на филм',
         mount: 'Приклучок за објектив',
+        threadSize: 'Дијаметар на навој',
         condition: 'Состојба',
         priceRange: 'Ценовен Ранг (MKD)'
       },
@@ -302,6 +305,7 @@ export const translations: Record<Language, Translation> = {
         allTypes: 'Сите Типови',
         allFilmTypes: 'Сите типови филм',
         allMounts: 'Сите приклучоци',
+        allThreadSizes: 'Сите дијаметри',
         allConditions: 'Сите Состојби',
         min: 'Мин',
         max: 'Макс',

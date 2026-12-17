@@ -1,5 +1,7 @@
 'use client';
 
+import { getThreadSize } from '@/lib/threadSize';
+
 import Link from 'next/link';
 import { useApp } from '@/lib/context';
 import { useCart } from '@/contexts/CartContext';
@@ -91,6 +93,7 @@ export function ProductCard({
 
   const isSold = product.status === 'sold';
   const imageUrl = getImageUrl(product.images?.[0]);
+  const threadSize = getThreadSize(product);
   const productUrl = `/product/${product.slug}`;
 
   const maxQuantity = product.quantity ?? 1;
@@ -152,6 +155,9 @@ export function ProductCard({
 
         {/* Short specs row */}
         <div className="mb-3 flex flex-wrap gap-2 text-xs text-neutral-200">
+          {threadSize && (
+            <span className="bg-white/10 px-2 py-0.5 rounded">Ø{threadSize} mm</span>
+          )}
           {(() => {
             const filmType = product.specs?.filmType;
             if (filmType && typeof filmType === 'string') {
