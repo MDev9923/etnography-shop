@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSubmission } from '@/lib/useSubmission';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -12,7 +12,14 @@ import { Trash2, ArrowLeft, ShoppingBag, Minus, Plus } from 'lucide-react';
 import Link from 'next/link';
 
 export default function CheckoutPage() {
-  const { cart, removeFromCart, updateQuantity, clearCart, cartTotal } = useCart();
+  const { cart, removeFromCart, updateQuantity, clearCart, cartTotal, refreshStock } = useCart();
+  const hasItems = cart.length > 0;
+  const unavailable = cart.some(item => item.maxQuantity < 1);
+  useEffect(() => {
+    if (hasItems) void refreshStock().catch(() => {
+      // The orders endpoint also checks stock if the catalog is unreachable.
+    });
+  }, [hasItems, refreshStock]);
   const { language } = useApp();
   const { submit, error, isSubmitting } = useSubmission('orders', language);
   const [receipt, setReceipt] = useState('');
@@ -30,6 +37,7 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (unavailable) return;
     if (cart.length === 0) {
       alert(language === 'mk' ? 'Кошничката е празна' : 'Cart is empty');
       return;
@@ -138,10 +146,11 @@ export default function CheckoutPage() {
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="text-white w-8 text-center">{item.quantity}</span>
+                    <span className="text-white min-w-8 text-center">{item.maxQuantity ? item.quantity : language === 'mk' ? 'Нема залиха' : 'Out of stock'}</span>
                     <button
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      className="w-8 h-8 rounded border border-white/20 flex items-center justify-center hover:bg-white/10 text-white"
+                      disabled={item.quantity >= item.maxQuantity}
+                      className="w-8 h-8 rounded border border-white/20 flex items-center justify-center hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed text-white"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -239,7 +248,8 @@ export default function CheckoutPage() {
                   </div>
 
                   {error && <p role="alert" className="text-red-200">{error}</p>}
-                  <button disabled={isSubmitting}
+                  {unavailable && <p role="alert" className="text-red-200">{language === 'mk' ? 'Отстранете ги производите без залиха.' : 'Remove out-of-stock items to continue.'}</p>}
+                  <button disabled={isSubmitting || unavailable}
                     type="submit"
                     className="w-full bg-white/10 backdrop-blur-sm text-white py-3 rounded-lg hover:bg-white/20 font-medium border border-white/20"
                   >
