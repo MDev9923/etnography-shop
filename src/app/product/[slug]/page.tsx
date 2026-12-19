@@ -126,7 +126,7 @@ function getImageUrl(value?: string): string {
 
 export default function ProductPage() {
   const { language } = useApp();
-  const { addToCart, updateQuantity, canAddToCart, getCartQuantity } = useCart();
+  const { addToCart, canAddToCart, getCartQuantity } = useCart();
   const params = useParams();
   const slug = params.slug as string;
 
@@ -143,6 +143,7 @@ export default function ProductPage() {
 
   const maxQuantity = product?.quantity ?? 1;
   const cartQuantityInCart = product ? getCartQuantity(product.id) : 0;
+  const remaining = Math.max(0, maxQuantity - cartQuantityInCart);
   const canAdd = product ? canAddToCart(product.id, maxQuantity) : false;
 
   // Reset cart quantity when product changes
@@ -150,7 +151,7 @@ export default function ProductPage() {
     if (product) {
       setCartQuantity(1);
     }
-  }, [product?.id]);
+  }, [product?.id, remaining]);
 
   useEffect(() => {
     let active = true;
@@ -757,18 +758,19 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                   <input
                     type="number"
                     min="1"
-                    max={product.quantity}
+                    max={remaining}
+                    disabled={!canAdd}
                     value={cartQuantity}
                     onChange={(e) => {
-                      const val = Math.min(product.quantity ?? 1, Math.max(1, Number(e.target.value)));
+                      const val = Math.min(remaining, Math.max(1, Math.trunc(Number(e.target.value)) || 1));
                       setCartQuantity(val);
                     }}
                     className="w-20 text-center border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
                   />
                   <button
                     type="button"
-                    onClick={() => setCartQuantity(Math.min(product.quantity ?? 1, cartQuantity + 1))}
-                    disabled={cartQuantity >= (product.quantity ?? 1)}
+                    onClick={() => setCartQuantity(Math.min(remaining, cartQuantity + 1))}
+                    disabled={cartQuantity >= remaining}
                     className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-gray-900"
                   >
                     <Plus className="h-4 w-4" />
@@ -847,11 +849,7 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                           priceMKD: product.priceMKD,
                           image: product.images?.[0] ? getImageUrl(product.images[0]) : '/placeholder-product.jpg',
                           maxQuantity,
-                        });
-                        // If quantity > 1, update it
-                        if (cartQuantity > 1) {
-                          updateQuantity(product.id, cartQuantity);
-                        }
+                        }, cartQuantity);
                         setShowConfirm(false);
                       }}
                       className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
