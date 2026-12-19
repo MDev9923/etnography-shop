@@ -59,6 +59,7 @@ interface Product {
   specs: Record<string, unknown>;
   images: string[];
   quantity?: number;
+  ordered?: boolean;
   filmDigital?: string;
   mount?: string;
 }
@@ -130,12 +131,12 @@ export function ProductCard({
 
           <div
             className={`absolute z-10 top-2 right-2 px-2 py-1 rounded text-xs font-semibold ${
-              isSold
+              product.ordered ? 'bg-amber-400 text-gray-950' : isSold
                 ? 'bg-red-600 text-white'
                 : 'bg-green-100 text-green-800'
             }`}
           >
-            {isSold ? soldText : availableText}
+            {product.ordered ? (language === 'mk' ? 'Нарачано' : 'Ordered') : isSold ? soldText : availableText}
           </div>
         </div>
       </Link>
@@ -206,7 +207,7 @@ export function ProductCard({
             )}
           </div>
 
-          {!isSold && (
+          {!isSold && !product.ordered && (
             <button
               onClick={() => {
                 if (canAdd) {
@@ -263,7 +264,7 @@ export function ProductCard({
                   });
                   setShowConfirm(false);
                 }}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
               >
                 {getTranslation(language, 'common.confirm')}
               </button>

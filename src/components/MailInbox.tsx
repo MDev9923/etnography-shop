@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ADMIN_API_URL } from '@/lib/adminApi';
+import { OrderActions, type Order } from './OrderActions';
 
 type Status = { read_at?: number | null; replied_at?: number | null };
-type Row = Status & { id: string; created: string | number; customer: string; kind: string; sent?: number };
-type Detail = Status & { subject: string; text: string; to: string; from: string; invalidRecipient?: boolean };
+type Row = Status & { id: string; created: string | number; customer: string; kind: string; sent?: number; order_status?: string };
+type Detail = Status & { subject: string; text: string; to: string; from: string; invalidRecipient?: boolean; order?: Order };
 const filters = ['All', 'Unread', 'Read', 'Not replied', 'Replied'];
 function Badges({ read_at, replied_at }: Status) {
   return <span className="flex gap-2 my-1 text-xs font-medium">
@@ -27,7 +28,7 @@ async function mail(path: string, text?: string) {
   return response.json();
 }
 
-export function MailInbox() {
+export function MailInbox({ initialOrder, onChange }: { initialOrder: string; onChange: () => void }) {
   const [box, setBox] = useState('shop');
   const [pages, setPages] = useState(['']);
   const [filter, setFilter] = useState('All');
@@ -43,13 +44,13 @@ export function MailInbox() {
     if (filter === 'Not replied') return !row.replied_at;
     return true;
   });
-  const [selected, select] = useState('');
+  const [selected, select] = useState(initialOrder);
+  const [revision, setRevision] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
     setList(undefined);
     setFailed(false);
-    select('');
     async function load() {
       let after = pages[pages.length - 1];
       while (active) {
@@ -105,15 +106,15 @@ export function MailInbox() {
       <h2 className="text-xl font-semibold">Inbox</h2>
       {folders.map(folder => <button key={folder} aria-pressed={box === folder}
         className={'rounded-lg px-3 py-2 ' + (box === folder ? 'bg-gray-900 text-white' : 'bg-gray-100')}
-        onClick={() => { setBox(folder); setPages(['']); }}>
+        onClick={() => { select(''); setBox(folder); setPages(['']); }}>
         {folder === 'shop' ? 'Shop submissions' : folder}
       </button>)}
-      <button onClick={() => setPages([...pages])}>Refresh</button>
+      <button onClick={() => { setPages([...pages]); setRevision(value => value + 1); }}>Refresh</button>
     </div>
     <div className="flex gap-2 flex-wrap mb-4" role="group" aria-label="Message status">
       {filters.map(value => <button key={value} aria-pressed={filter === value}
         className={'rounded-full px-3 py-1 text-sm ' + (filter === value ? 'bg-blue-700 text-white' : 'bg-gray-100')}
-        onClick={() => { setFilter(value); setPages(['']); }}>{value}</button>)}
+        onClick={() => { select(''); setFilter(value); setPages(['']); }}>{value}</button>)}
     </div>
     <div className="grid lg:grid-cols-3 gap-5">
       <div className="divide-y max-h-[60vh] overflow-auto">
@@ -122,6 +123,7 @@ export function MailInbox() {
             <button key={row.id} onClick={() => select(row.id)}
               className={'block w-full p-3 text-left break-words ' + (selected === row.id ? 'bg-amber-50' : 'hover:bg-gray-50')}>
               <Badges {...row} />
+              {row.order_status && <div className="text-xs uppercase tracking-wide text-gray-600">Order · {row.order_status}</div>}
               <span className={row.read_at ? 'font-medium' : 'font-bold'}>{row.kind} {box === 'shop' && '#' + row.id.slice(0,8)}</span>
               <div>{row.customer}</div>
               <small>{new Date(row.created).toLocaleString()}</small>
@@ -133,12 +135,15 @@ export function MailInbox() {
           {list?.next && <button onClick={() => list.next && setPages([...pages, list.next])}>Older</button>}
         </div>
       </div>
-      {selected && <Message key={box + selected} box={box} id={selected} update={update} />}
+      {selected && <Message key={box + selected + revision} box={box} id={selected} update={update} onChange={() => {
+        setPages([...pages]);
+        onChange();
+      }} />}
     </div>
   </section>;
 }
 
-function Message({ box, id, update }: { box: string; id: string; update: (id: string, status: Status) => void }) {
+function Message({ box, id, update, onChange }: { box: string; id: string; update: (id: string, status: Status) => void; onChange: () => void }) {
   const [detail, setDetail] = useState<Detail>();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -197,6 +202,10 @@ function Message({ box, id, update }: { box: string; id: string; update: (id: st
   return <article className="lg:col-span-2 min-w-0 break-words">
     <h3 className="font-semibold text-lg">{detail.subject}</h3>
     <Badges {...detail} />
+    {detail.order && <OrderActions id={id} order={detail.order} onChange={order => {
+      setDetail(old => old && ({ ...old, order }));
+      onChange();
+    }} />}
     {unsynced && <p role="alert" className="text-amber-800">Status shown locally. The API did not confirm saving it. Check the backend deployment.</p>}
     {detail.replied_at && <small>Last reply sent {new Date(detail.replied_at).toLocaleString()}</small>}
     {delivery && <p role="status" className={['bounced','failed','suppressed'].includes(delivery) ? 'text-red-700' : 'text-gray-700'}>
