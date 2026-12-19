@@ -218,7 +218,7 @@ export function ProductCard({
               className={`w-full px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-colors duration-200 text-sm ${
                 canAdd
                   ? 'bg-red-600 text-white hover:bg-red-700'
-                  : 'bg-gray-300 text-neutral-300 cursor-not-allowed'
+                  : 'bg-gray-300 text-gray-900 font-semibold cursor-not-allowed'
               }`}
             >
               <ShoppingCart className="h-4 w-4" />
