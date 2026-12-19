@@ -326,44 +326,6 @@ export default function ProductPage() {
     );
   };
 
-  const handleEmailOrder = () => {
-    const subject = encodeURIComponent(
-      `Order Inquiry - ${productName}`
-    );
-
-    const body = encodeURIComponent(
-      [
-        getTranslation(language, 'common.hello'),
-        '',
-        language === 'en'
-          ? `I'm interested in purchasing: ${productName}${
-              product.brand ? ` (${product.brand})` : ''
-            }`
-          : `Заинтересиран сум за купување: ${productName}${
-              product.brand ? ` (${product.brand})` : ''
-            }`,
-        `Product ID: ${product.id}`,
-        `URL: ${window.location.href}`,
-        '',
-        language === 'en'
-          ? 'Please let me know about availability and payment options.'
-          : 'Ве молам известете ме за достапност и детали за плаќање.',
-      ].join('\n')
-    );
-
-    const gmailUrl =
-      'https://mail.google.com/mail/?view=cm&fs=1' +
-      '&to=etnography35mk%40gmail.com' +
-      `&su=${subject}` +
-      `&body=${body}`;
-
-    window.open(
-      gmailUrl,
-      '_blank',
-      'noopener,noreferrer'
-    );
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -911,9 +873,7 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                   </h4>
 
                   <p className="text-sm text-muted-foreground">
-                    {language === 'en'
-                      ? 'Contact us via Instagram (@_etnography), or click “Email for Order” to open a prepared message in Gmail. We will respond with availability and payment details.'
-                      : 'Контактирајте нè преку Instagram (@_etnography), или кликнете на „Е-пошта за Нарачка“ за да отворите подготвена порака во Gmail. Ќе одговориме со информации за достапност и детали за плаќање.'}
+                    {getTranslation(language, 'common.purchaseInfo')}
                   </p>
                 </div>
               </div>

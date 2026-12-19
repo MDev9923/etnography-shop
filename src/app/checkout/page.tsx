@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useSubmission } from '@/lib/useSubmission';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useCart } from '@/contexts/CartContext';
@@ -14,7 +14,8 @@ import Link from 'next/link';
 export default function CheckoutPage() {
   const { cart, removeFromCart, updateQuantity, clearCart, cartTotal } = useCart();
   const { language } = useApp();
-  const router = useRouter();
+  const { submit, error, isSubmitting } = useSubmission('orders', language);
+  const [receipt, setReceipt] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -41,60 +42,13 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Generate email body
-    const message = [
-      language === 'mk' ? 'Здраво,' : 'Hello,',
-      '',
-      language === 'mk' ? 'Нова нарачка:' : 'New Order:',
-      '',
-      language === 'mk' ? 'Име:' : 'Name:',
-      formData.name,
-      '',
-      language === 'mk' ? 'Email:' : 'Email:',
-      formData.email,
-      '',
-      language === 'mk' ? 'Телефон:' : 'Phone:',
-      formData.phone,
-      '',
-      language === 'mk' ? 'Адреса:' : 'Address:',
-      formData.address || '-',
-      '',
-      language === 'mk' ? 'Продукти:' : 'Products:',
-      ...cart.map((item, index) => `${index + 1}. ${item.brand} ${language === 'mk' ? item.nameMK : item.nameEN} x${item.quantity} - ${formatPrice((item.priceMKD || 0) * item.quantity)}`),
-      '',
-      language === 'mk' ? 'Вкупно:' : 'Total:',
-      formatPrice(cartTotal),
-      '',
-      language === 'mk' ? 'Белешки:' : 'Notes:',
-      formData.notes || '-',
-    ].join('\n');
-
-    // Open Gmail compose window
-    const subject = encodeURIComponent(language === 'mk' ? 'Нова нарачка - Etnography' : 'New Order - Etnography');
-    const body = encodeURIComponent(message);
-    const gmailUrl =
-      'https://mail.google.com/mail/?view=cm&fs=1' +
-      '&to=etnography35mk%40gmail.com' +
-      `&su=${subject}` +
-      `&body=${body}`;
-
-    // Fallback to mailto if Gmail is blocked
-    const mailtoUrl = `mailto:etnography35mk@gmail.com?subject=${subject}&body=${body}`;
-
-    try {
-      window.open(
-        gmailUrl,
-        '_blank',
-        'noopener,noreferrer'
-      );
-    } catch (error) {
-      console.error('Failed to open Gmail:', error);
-      window.location.href = mailtoUrl;
+    const id = await submit({
+      ...formData, items: cart.map(({ id, quantity, priceMKD }) => ({ id, quantity, priceMKD }))
+    });
+    if (id) {
+      setReceipt(id.slice(0, 8));
+      clearCart();
     }
-
-    // Clear cart after successful order
-    clearCart();
-    router.push('/');
   };
 
   if (cart.length === 0) {
@@ -117,10 +71,10 @@ export default function CheckoutPage() {
           <div className="text-center">
             <ShoppingBag className="h-16 w-16 mx-auto text-gray-400 mb-4" />
             <h1 className="text-2xl font-bold text-white mb-2">
-              {language === 'mk' ? 'Кошничката е празна' : 'Your cart is empty'}
+              {receipt ? (language === 'mk' ? 'Примена нарачка #' : 'Order received #') + receipt : language === 'mk' ? 'Кошничката е празна' : 'Your cart is empty'}
             </h1>
             <p className="text-gray-300 mb-6">
-              {language === 'mk'
+              {receipt ? (language === 'mk' ? 'Ќе ве контактираме за достапноста и плаќањето.' : 'We will contact you to confirm availability and payment details.') : language === 'mk'
                 ? 'Додадете продукти за да продолжите'
                 : 'Add some products to continue'}
             </p>
@@ -284,11 +238,12 @@ export default function CheckoutPage() {
                     </span>
                   </div>
 
-                  <button
+                  {error && <p role="alert" className="text-red-200">{error}</p>}
+                  <button disabled={isSubmitting}
                     type="submit"
                     className="w-full bg-white/10 backdrop-blur-sm text-white py-3 rounded-lg hover:bg-white/20 font-medium border border-white/20"
                   >
-                    {language === 'mk' ? 'Порачај преку Email' : 'Order via Email'}
+                    {isSubmitting ? getTranslation(language, 'common.sending') : language === 'mk' ? 'Порачај' : 'Place order'}
                   </button>
                 </div>
               </form>

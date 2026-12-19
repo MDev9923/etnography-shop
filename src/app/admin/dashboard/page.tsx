@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Edit, Trash2, LogOut, Search, Upload, Eye, EyeOff, X } from 'lucide-react';
 
 import { formatPrice } from '@/lib/utils';
+import { MailInbox } from '@/components/MailInbox';
 import { ADMIN_API_URL as API_URL } from '@/lib/adminApi';
 
 function getImageUrl(value: string): string {
@@ -264,7 +265,7 @@ export default function AdminDashboard() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<ProductForm>(createEmptyForm);
-  const [activeTab, setActiveTab] = useState<'all' | 'sold'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'mail'>('all');
   const [financialSummary, setFinancialSummary] = useState<any>(null);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [editingExpense, setEditingExpense] = useState<any>(null);
@@ -936,7 +937,7 @@ export default function AdminDashboard() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Tab Switcher */}
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-4 mb-6">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-4 py-2 rounded-lg font-medium ${
@@ -957,7 +958,12 @@ export default function AdminDashboard() {
           >
             Sold Products
           </button>
+          <button onClick={() => setActiveTab('mail')}
+            className={'px-4 py-2 rounded-lg font-medium ' + (activeTab === 'mail' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700')}>
+            Inbox
+          </button>
         </div>
+        {activeTab === 'mail' && <MailInbox />}
 
         {/* Sold Tab */}
         {activeTab === 'sold' && (
