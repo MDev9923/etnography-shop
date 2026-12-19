@@ -238,7 +238,7 @@ export const translations: Record<Language, Translation> = {
       allRightsReserved: 'All rights reserved.',
       hello: 'Hello,',
       howToPurchase: 'How to Purchase',
-      purchaseInfo: 'Contact us via Instagram (@_etnography), or click "Email for Order" to open a prepared message in Gmail. We will respond with availability and payment details.',
+      purchaseInfo: 'Add the product to your cart and submit your order at checkout. We will confirm availability and payment details.',
     },
   },
   mk: {
@@ -483,7 +483,7 @@ export const translations: Record<Language, Translation> = {
       allRightsReserved: 'Сите права се задржани.',
       hello: 'Здраво,',
       howToPurchase: 'Како да купите',
-      purchaseInfo: 'Контактирајте нè преку Instagram (@_etnography), или кликнете на "Е-пошта за Нарачка" за да отворите подготвена порака во Gmail. Ќе одговориме со информации за достапност и детали за плаќање.',
+      purchaseInfo: 'Додајте го производот во кошничката и испратете ја нарачката. Ќе ве контактираме за достапноста и плаќањето.',
     }
   }
 };

@@ -33,7 +33,7 @@ export function Footer() {
                 <Instagram className="h-6 w-6" />
               </a>
               <a
-                href="mailto:etnography35mk@gmail.com"
+                href="/contact"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-300 hover:text-white transition-colors"
@@ -86,7 +86,7 @@ export function Footer() {
             <div className="space-y-2">
               <div className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-gray-300" />
-                <span className="text-gray-300">etnography35mk@gmail.com</span>
+                <span className="text-gray-300">contact@etnography.com</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Instagram className="h-4 w-4 text-gray-300" />

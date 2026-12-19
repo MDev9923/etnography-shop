@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSubmission } from '@/lib/useSubmission';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useApp } from '@/lib/context';
@@ -14,7 +15,7 @@ export default function ContactPage() {
     email: '',
     message: ''
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { submit, isSubmitting, error } = useSubmission('contact', language);
   const [submitMessage, setSubmitMessage] = useState('');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -24,51 +25,11 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    // Generate email body
-    const message = [
-      language === 'mk' ? 'Здраво,' : 'Hello,',
-      '',
-      language === 'mk' ? 'Име:' : 'Name:',
-      formData.name,
-      '',
-      language === 'mk' ? 'Email:' : 'Email:',
-      formData.email,
-      '',
-      language === 'mk' ? 'Порака:' : 'Message:',
-      formData.message,
-    ].join('\n');
-
-    // Open Gmail compose window
-    const subject = encodeURIComponent(language === 'mk' ? 'Порака од контакт форма - Etnography' : 'Message from Contact Form - Etnography');
-    const body = encodeURIComponent(message);
-    const gmailUrl =
-      'https://mail.google.com/mail/?view=cm&fs=1' +
-      '&to=etnography35mk%40gmail.com' +
-      `&su=${subject}` +
-      `&body=${body}`;
-
-    // Fallback to mailto if Gmail is blocked
-    const mailtoUrl = `mailto:etnography35mk@gmail.com?subject=${subject}&body=${body}`;
-
-    try {
-      window.open(
-        gmailUrl,
-        '_blank',
-        'noopener,noreferrer'
-      );
-    } catch (error) {
-      console.error('Failed to open Gmail:', error);
-      window.location.href = mailtoUrl;
+    setSubmitMessage('');
+    if (await submit(formData)) {
+      setSubmitMessage(language === 'mk' ? 'Вашата порака е примена.' : 'Thank you. We received your message.');
+      setFormData({ name: '', email: '', message: '' });
     }
-
-    setSubmitMessage(language === 'en'
-      ? 'Opening Gmail compose window...'
-      : 'Отварам Gmail прозорец...'
-    );
-    setFormData({ name: '', email: '', message: '' });
-    setIsSubmitting(false);
   };
 
   return (
@@ -128,7 +89,7 @@ export default function ContactPage() {
                 {getTranslation(language, 'common.sendMessage')}
               </h2>
               
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form id="contact-form" onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
                     {getTranslation(language, 'contact.name')}
@@ -195,6 +156,7 @@ export default function ContactPage() {
                   )}
                 </button>
 
+                {error && <p role="alert" className="text-red-600">{error}</p>}
                 {submitMessage && (
                   <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
                     {submitMessage}
@@ -221,10 +183,10 @@ export default function ContactPage() {
                         {getTranslation(language, 'contact.emailLabel')}
                       </h3>
                       <a 
-                        href="mailto:etnography35mk@gmail.com"
+                        href="#contact-form"
                         className="text-muted-foreground hover:text-primary transition-colors"
                       >
-                        etnography35mk@gmail.com
+                        contact@etnography.com
                       </a>
                     </div>
                   </div>
