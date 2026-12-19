@@ -11,6 +11,11 @@ export function useSubmission(path: 'orders' | 'contact', language: string) {
 
   async function submit(data: object) {
     if (busy.current) return;
+    if ('email' in data && /@gmail\.comy$/i.test(String(data.email).trim())) {
+      setError(mk ? 'Проверете ја адресата. Дали мислевте на @gmail.com наместо @gmail.comy?' :
+        'Check your address. Did you mean @gmail.com instead of @gmail.comy?');
+      return;
+    }
     busy.current = true;
     setSubmitting(true);
     setError('');

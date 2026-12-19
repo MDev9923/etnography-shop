@@ -3,7 +3,7 @@ import { ADMIN_API_URL } from '@/lib/adminApi';
 
 type Status = { read_at?: number | null; replied_at?: number | null };
 type Row = Status & { id: string; created: string | number; customer: string; kind: string; sent?: number };
-type Detail = Status & { subject: string; text: string; to: string; from: string };
+type Detail = Status & { subject: string; text: string; to: string; from: string; invalidRecipient?: boolean };
 const filters = ['All', 'Unread', 'Read', 'Not replied', 'Replied'];
 function Badges({ read_at, replied_at }: Status) {
   return <span className="flex gap-2 my-1 text-xs font-medium">
@@ -31,7 +31,7 @@ export function MailInbox() {
   const [box, setBox] = useState('shop');
   const [pages, setPages] = useState(['']);
   const [filter, setFilter] = useState('All');
-  const [list, setList] = useState<{data: Row[]; next: string | null}>();
+  const [list, setList] = useState<{data: Row[]; next: string | null; cursor: string}>();
   const update = useCallback((id: string, { read_at, replied_at }: Status) => {
     setList(old => old && ({ ...old, data: old.data.map(row =>
       row.id === id ? { ...row, read_at, replied_at: replied_at || row.replied_at } : row) }));
@@ -56,7 +56,7 @@ export function MailInbox() {
         const result = await mail('?' + new URLSearchParams({ box, filter, after }));
         if (!active) return;
         if (result.data.length || !result.next || result.next === after) {
-          setList(result);
+          setList({ ...result, cursor: after });
           return;
         }
         after = result.next;
@@ -66,6 +66,39 @@ export function MailInbox() {
     load().catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [box, pages, filter]);
+
+  const cursor = list?.cursor;
+  useEffect(() => {
+    if (cursor === undefined) return;
+    let active = true;
+    let loading = false;
+    const refresh = async () => {
+      if (document.hidden || loading) return;
+      loading = true;
+      try {
+        const result = await mail('?' + new URLSearchParams({ box, filter, after: cursor }));
+        if (!active) return;
+        setList(previous => {
+          if (!previous || previous.cursor !== cursor) return previous;
+          const data = result.data.map((row: Row) => {
+            const old = previous.data.find(item => item.id === row.id);
+            return { ...row, read_at: row.read_at || old?.read_at,
+              replied_at: Math.max(row.replied_at || 0, old?.replied_at || 0) || null };
+          });
+          return { ...result, cursor, data };
+        });
+      } catch {
+        // Keep the existing list and draft during a transient network failure.
+      } finally { loading = false; }
+    };
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [box, filter, cursor]);
 
   return <section className="rounded-xl bg-white text-gray-900 p-4 shadow">
     <div className="flex gap-3 flex-wrap items-center mb-4">
@@ -110,38 +143,74 @@ function Message({ box, id, update }: { box: string; id: string; update: (id: st
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [unsynced, setUnsynced] = useState(false);
+  const [delivery, setDelivery] = useState('');
+  const [check, setCheck] = useState(0);
   const query = '?box=' + encodeURIComponent(box);
   useEffect(() => {
+    let active = true;
     mail('/' + id + query).then(data => {
-      setDetail(data);
-      update(id, data);
+      if (!active) return;
+      setUnsynced(!data.read_at);
+      const opened = { ...data, read_at: data.read_at || Date.now() };
+      setDetail(opened);
+      update(id, opened);
     }).catch(() => setStatus('Could not load message.'));
+    return () => { active = false; };
   }, [id, query, update]);
+
+  useEffect(() => {
+    if (!detail?.replied_at) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    async function refresh() {
+      try {
+        const { event } = await mail('/' + id + '/delivery' + query);
+        if (!active) return;
+        setDelivery(event);
+        if (['sent', 'queued', 'delivery_delayed'].includes(event) && ++attempts < 5)
+          timer = setTimeout(refresh, 15000);
+      } catch { if (active) setDelivery('unavailable'); }
+    }
+    setDelivery('checking');
+    timer = setTimeout(refresh, 1200);
+    return () => { active = false; clearTimeout(timer); };
+  }, [id, query, detail?.replied_at, check]);
 
   async function reply() {
     setBusy(true);
     setStatus('');
     try {
       const result = await mail('/' + id + '/reply' + query, text);
-      update(id, result);
-      setDetail(old => old && ({ ...old, ...result }));
+      setUnsynced(!result.replied_at);
+      const sent = { read_at: result.read_at || detail?.read_at, replied_at: result.replied_at || Date.now() };
+      update(id, sent);
+      setDetail(old => old && ({ ...old, ...sent }));
       setText('');
       setStatus('Reply accepted by Resend.');
     } catch { setStatus('Could not confirm reply. Check Resend before retrying.'); }
     finally { setBusy(false); }
   }
   if (!detail) return <p>{status || 'Loading…'}</p>;
+  const invalid = detail.invalidRecipient || /@gmail\.comy$/i.test(detail.to);
   return <article className="lg:col-span-2 min-w-0 break-words">
     <h3 className="font-semibold text-lg">{detail.subject}</h3>
     <Badges {...detail} />
+    {unsynced && <p role="alert" className="text-amber-800">Status shown locally. The API did not confirm saving it. Check the backend deployment.</p>}
     {detail.replied_at && <small>Last reply sent {new Date(detail.replied_at).toLocaleString()}</small>}
+    {delivery && <p role="status" className={['bounced','failed','suppressed'].includes(delivery) ? 'text-red-700' : 'text-gray-700'}>
+      Last reply delivery: {delivery.replace(/_/g, ' ')}
+      <button className="ml-2 underline" onClick={() => setCheck(n => n + 1)}>Check again</button>
+    </p>}
     <div className="whitespace-pre-wrap my-4 max-h-80 overflow-auto">{detail.text}</div>
+    {invalid && <p role="alert" className="text-red-700">Invalid reply address. Confirm the customer's email before sending.</p>}
     <label>Reply to {detail.to} from {detail.from}
       <textarea className="block border rounded p-3 w-full my-3" rows={5}
         disabled={busy} maxLength={5000} value={text} onChange={e => setText(e.target.value)} />
     </label>
     <button className="bg-gray-900 text-white px-4 py-2 rounded disabled:opacity-50"
-      disabled={busy || !text.trim()} onClick={reply}>{busy ? 'Sending…' : 'Send reply'}</button>
+      disabled={busy || invalid || !text.trim()} onClick={reply}>{busy ? 'Sending…' : 'Send reply'}</button>
     <p role="status">{status}</p>
   </article>;
 }
