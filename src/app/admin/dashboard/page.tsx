@@ -9,6 +9,7 @@ import { Plus, Edit, Trash2, LogOut, Search, Upload, Eye, EyeOff, X } from 'luci
 
 import { formatPrice } from '@/lib/utils';
 import { MailInbox } from '@/components/MailInbox';
+import type { PendingOrder } from '@/components/OrderActions';
 import { ADMIN_API_URL as API_URL } from '@/lib/adminApi';
 
 function getImageUrl(value: string): string {
@@ -89,6 +90,7 @@ interface Product {
   }>;
 
   quantity?: number;
+  reserved?: number;
 }
 
 interface ProductForm {
@@ -265,7 +267,15 @@ export default function AdminDashboard() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<ProductForm>(createEmptyForm);
-  const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'mail'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'sold' | 'mail' | 'ordered'>('all');
+  const [orders, setOrders] = useState<PendingOrder[]>([]);
+  const [orderError, setOrderError] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState('');
+  function openOrder(id: string) {
+    setSelectedOrder(id);
+    setActiveTab('mail');
+    window.scrollTo(0,0);
+  }
   const [financialSummary, setFinancialSummary] = useState<any>(null);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [editingExpense, setEditingExpense] = useState<any>(null);
@@ -894,6 +904,26 @@ export default function AdminDashboard() {
     }
   }
 
+  const refreshOrders = useCallback(async () => {
+    try {
+      const response = await fetch(API_URL + '/api/admin/orders', {
+        cache: 'no-store', headers: { Authorization: 'Bearer ' + localStorage.getItem('adminToken') }
+      });
+      if (!response.ok) throw new Error();
+      setOrders(await response.json());
+      setOrderError(false);
+    } catch { setOrderError(true); }
+  }, []);
+  useEffect(() => {
+    void refreshOrders();
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      void refreshOrders();
+      if (activeTab === 'all') void fetchProducts();
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [activeTab, refreshOrders, fetchProducts]);
+
   const search = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
@@ -948,6 +978,10 @@ export default function AdminDashboard() {
           >
             All Products
           </button>
+          <button onClick={() => setActiveTab('ordered')}
+            className={'px-4 py-2 rounded-lg font-medium ' + (activeTab === 'ordered' ? 'bg-gray-900 text-white' : 'bg-amber-100 text-amber-900')}>
+            Ordered ({orderError ? '–' : orders.length})
+          </button>
           <button
             onClick={() => setActiveTab('sold')}
             className={`px-4 py-2 rounded-lg font-medium ${
@@ -958,12 +992,29 @@ export default function AdminDashboard() {
           >
             Sold Products
           </button>
-          <button onClick={() => setActiveTab('mail')}
+          <button onClick={() => openOrder('')}
             className={'px-4 py-2 rounded-lg font-medium ' + (activeTab === 'mail' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700')}>
             Inbox
           </button>
         </div>
-        {activeTab === 'mail' && <MailInbox />}
+        {activeTab === 'mail' && <MailInbox initialOrder={selectedOrder} onChange={() => {
+          void refreshOrders();
+          void fetchProducts();
+        }} />}
+        {activeTab === 'ordered' && <section className="space-y-3 text-gray-900">
+          <h2 className="text-xl font-semibold">Pending orders</h2>
+          {orderError ? <button onClick={() => void refreshOrders()}>Could not load orders. Retry</button> :
+            !orders.length && <p>No pending orders.</p>}
+          {orders.map(order => <article key={order.id} className="bg-white rounded-xl shadow-sm p-4 flex gap-4 flex-wrap justify-between items-center">
+            <div className="min-w-0 break-words">
+              <strong>#{order.id.slice(0,8)} · {order.customer}</strong>
+              <p className="text-sm text-gray-500">{new Date(order.created).toLocaleString()}</p>
+              {order.items.map(item => <p key={item.id}>{item.name} × {item.quantity}</p>)}
+            </div>
+            <strong>{formatPrice(order.items.reduce((sum,item) => sum + item.price * item.quantity,0))}</strong>
+            <button className="bg-gray-900 text-white rounded-lg px-4 py-2" onClick={() => openOrder(order.id)}>View Order</button>
+          </article>)}
+        </section>}
 
         {/* Sold Tab */}
         {activeTab === 'sold' && (
@@ -1329,11 +1380,16 @@ export default function AdminDashboard() {
                         className={`px-2 py-1 rounded text-xs font-semibold ${
                           product.status === 'sold'
                             ? 'bg-red-100 text-red-800'
-                            : 'bg-green-100 text-green-800'
+                            : product.reserved && product.reserved >= (product.quantity ?? 1) ? 'bg-amber-100 text-amber-900' : 'bg-green-100 text-green-800'
                         }`}
                       >
-                        {product.status === 'sold' ? 'SOLD' : 'AVAILABLE'}
+                        {product.status === 'sold' ? 'SOLD' : product.reserved && product.reserved >= (product.quantity ?? 1) ? 'ORDERED' : 'AVAILABLE'}
                       </span>
+                      {product.status !== 'sold' && <div className="mt-1 text-xs text-gray-700">
+                        Stock {product.quantity ?? 1} · Reserved {product.reserved ?? 0} · Available {(product.quantity ?? 1) - (product.reserved ?? 0)}
+                        {!!product.reserved && orders.filter(o => o.items.some(i => i.id === product.id)).map(o =>
+                          <button key={o.id} onClick={() => openOrder(o.id)} className="block text-blue-700 underline mt-1">View Order #{o.id.slice(0,8)}</button>)}
+                      </div>}
                     </td>
 
                     <td className="px-4 py-3 text-gray-900">
@@ -1349,6 +1405,7 @@ export default function AdminDashboard() {
                     <td className="px-4 py-3">
                       <button
                         onClick={() => void handleToggleVisibility(product)}
+                        disabled={!!product.reserved}
                         aria-label={product.visible_in_catalog ? 'Hide from catalog' : 'Show in catalog'}
                         className={product.visible_in_catalog ? 'text-green-600 hover:text-green-800' : 'text-gray-400 hover:text-gray-600'}
                       >
@@ -1360,6 +1417,8 @@ export default function AdminDashboard() {
                       <div className="flex gap-3">
                         <button
                           onClick={() => handleEdit(product)}
+                          disabled={!!product.reserved}
+                          title={product.reserved ? 'Resolve reservations first' : 'Edit'}
                           aria-label={`Edit ${product.name.en}`}
                           className="text-blue-600 hover:text-blue-800"
                         >
@@ -1367,6 +1426,7 @@ export default function AdminDashboard() {
                         </button>
                         <button
                           onClick={() => void handleDelete(product.id)}
+                          disabled={!!product.reserved}
                           aria-label={`Delete ${product.name.en}`}
                           className="text-red-600 hover:text-red-800"
                         >

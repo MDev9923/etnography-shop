@@ -1,5 +1,7 @@
 'use client';
 
+import { watchStock } from '@/lib/watchStock';
+
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ProductCard } from '@/components/ProductCard';
@@ -39,10 +41,10 @@ export default function HomePage() {
 
   // Fetch products from API
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchProducts = async (background = false) => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003';
-        const response = await fetch(`${apiUrl}/api/products`);
+        const response = await fetch(`${apiUrl}/api/products`, { cache: 'no-store' });
         if (!response.ok) {
           throw new Error('Failed to fetch products');
         }
@@ -50,6 +52,7 @@ export default function HomePage() {
         setProducts(data);
       } catch (error) {
         console.error('Failed to fetch products:', error);
+        if (background) return;
         // Fallback to local JSON if API fails
         const localProducts = (await import('@/data/products.json')).default;
         setProducts(localProducts as unknown as Product[]);
@@ -59,6 +62,7 @@ export default function HomePage() {
     };
 
     fetchProducts();
+    return watchStock(() => fetchProducts(true));
   }, []);
 
   // Get featured products (newest 6 available products)

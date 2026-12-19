@@ -1,5 +1,7 @@
 'use client';
 
+import { watchStock } from '@/lib/watchStock';
+
 import { getThreadSize } from '@/lib/threadSize';
 
 import { useEffect, useState } from 'react';
@@ -69,6 +71,7 @@ type Product = {
     detail: string;
   }>;
   quantity?: number;
+  ordered?: boolean;
 };
 
 const API_URL = (
@@ -156,9 +159,9 @@ export default function ProductPage() {
   useEffect(() => {
     let active = true;
 
-    async function fetchProducts() {
+    async function fetchProducts(background = false) {
       try {
-        const response = await fetch(`${API_URL}/api/products`);
+        const response = await fetch(`${API_URL}/api/products`, { cache: 'no-store' });
 
         if (!response.ok) {
           throw new Error(
@@ -177,6 +180,7 @@ export default function ProductPage() {
         }
       } catch (error) {
         console.error('Failed to fetch products:', error);
+        if (background) return;
 
         try {
           const localProducts = (
@@ -200,8 +204,9 @@ export default function ProductPage() {
     }
 
     void fetchProducts();
-
+    const stop = watchStock(() => fetchProducts(true));
     return () => {
+      stop();
       active = false;
     };
   }, []);
@@ -501,12 +506,12 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
 
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${
-                      isSold
+                      product.ordered ? 'bg-amber-400 text-gray-950' : isSold
                         ? 'bg-red-600 text-white'
                         : 'bg-emerald-100 text-emerald-800'
                     }`}
                   >
-                    {isSold
+                    {product.ordered ? (language === 'mk' ? 'Нарачано' : 'Ordered') : isSold
                       ? language === 'en'
                         ? 'Sold'
                         : 'Продадено'
@@ -852,7 +857,7 @@ className="relative aspect-square w-full bg-white rounded-lg border border-gray-
                         }, cartQuantity);
                         setShowConfirm(false);
                       }}
-                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                      className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
                     >
                       {getTranslation(language, 'common.confirm')}
                     </button>
