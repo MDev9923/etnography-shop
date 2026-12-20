@@ -14,6 +14,11 @@ interface AudioContextType {
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
 
+export const tracks = [
+  { file: '/background-music1.mp3', artist: 'Даниела Панчетовиќ', title: 'За нас почнува живот (DJ Goce Edit)' },
+  { file: '/background-music.mp3', artist: 'ЕБСФ', title: 'Денови' },
+];
+
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const wasPlayingRef = useRef(false);
@@ -22,12 +27,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [isMuted, setIsMuted] = useState(true);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
 
-  const tracks = [
-    { file: '/background-music1.mp3', title: 'Даниела Панчетовиќ - За нас почнува живот (DJ Goce Edit)' },
-    { file: '/background-music.mp3', title: 'ЕБСФ - Денови' }
-  ];
-
-  const currentTrackTitle = tracks[currentTrackIndex].title;
+  const track = tracks[currentTrackIndex];
+  const currentTrackTitle = `${track.artist} - ${track.title}`;
 
   // Create the audio once (on mount)
   useEffect(() => {

@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { VinylRecord } from './VinylRecord'
+import { tracks } from '@/contexts/AudioContext'
 
 export default function ComingSoon() {
   const player = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
+  const [index, setIndex] = useState(0)
+  const track = tracks[index]
 
   function toggleMusic() {
     const audio = player.current!
@@ -36,7 +39,7 @@ export default function ComingSoon() {
       audio.removeEventListener('playing', stopListening)
       audio.pause()
     }
-  }, [])
+  }, [index])
 
   return (
     <main className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-gradient-to-br from-primary via-secondary to-black px-4 py-12 text-center text-white">
@@ -58,8 +61,8 @@ export default function ComingSoon() {
             <VinylRecord isPlaying={playing} onClick={toggleMusic} />
           </div>
           <div className="flex-1 text-sm">
-            <p className="font-semibold">За нас почнува живот (DJ Goce Edit)</p>
-            <p className="text-white/75">Даниела Панчетовиќ</p>
+            <p className="font-semibold">{track.title}</p>
+            <p className="text-white/75">{track.artist}</p>
           </div>
           <button type="button" onClick={toggleMusic}
             aria-label={playing ? 'Паузирај ја музиката' : 'Пушти музика'}
@@ -68,7 +71,8 @@ export default function ComingSoon() {
           </button>
         </div>
       </div>
-      <audio ref={player} src="/background-music1.mp3" loop
+      <audio ref={player} src={track.file}
+        onEnded={() => setIndex(current => (current + 1) % tracks.length)}
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
     </main>
   )
