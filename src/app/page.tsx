@@ -1,7 +1,6 @@
 'use client';
 
 import { watchStock } from '@/lib/watchStock';
-import ComingSoon from '@/components/ComingSoon';
 
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -36,7 +35,7 @@ type Product = {
 };
 
 export default function HomePage() {
-  return process.env.NEXT_PUBLIC_COMING_SOON === 'true' ? <ComingSoon /> : <Storefront />;
+  return <Storefront />;
 }
 
 function Storefront() {

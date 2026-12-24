@@ -10,11 +10,7 @@ const josefinSans = Josefin_Sans({
   display: 'swap'
 })
 
-const comingSoon = process.env.NEXT_PUBLIC_COMING_SOON === 'true'
-
-export const metadata = comingSoon ? {
-  title: 'Etnography — Доаѓа наскоро / Coming soon',
-} : {
+export const metadata = {
   title: 'Etnography - Professional Photography Equipment',
   description: 'Discover premium analog and digital cameras, lenses, and accessories for professional and amateur photographers in Skopje, Macedonia.',
   keywords: 'camera, photography, lenses, analog, digital, photo equipment, etnography, skopje, macedonia',
@@ -36,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang={comingSoon ? 'mk' : 'en'}>
+    <html lang="en">
       <body className={josefinSans.className}>
         <AppProvider>
           <AudioProvider>
